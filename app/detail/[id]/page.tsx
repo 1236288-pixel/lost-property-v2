@@ -1,13 +1,13 @@
 import { getItems, Item } from "@/lib/api";
 import Link from "next/link";
+import DetailActions from "./DetailActions";
 
-export default async function DetailPage({
-  params,
-}: {
-  params: { id: string };
+export default async function DetailPage(props: {
+  params: Promise<{ id: string }>;
 }) {
+  const { id } = await props.params;
   const items = await getItems();
-  const item = items.find((i: Item) => i.id === params.id);
+  const item = items.find((i: Item) => i.id === id);
 
   if (!item) {
     return (
@@ -23,7 +23,20 @@ export default async function DetailPage({
       <Link href="/" className="text-blue-500">← 一覧に戻る</Link>
       <h1 className="text-2xl font-bold mt-4 mb-4">{item.name}</h1>
 
-      <div className="border rounded p-4 space-y-2">
+      {item.imageUrl && (
+        <a href={item.imageUrl} target="_blank" rel="noopener noreferrer">
+          <img
+            src={item.imageUrl.replace(
+              "https://drive.google.com/uc?id=",
+              "https://lh3.googleusercontent.com/d/"
+            )}
+            alt={item.name}
+            className="w-full rounded mb-4 object-cover max-h-64"
+          />
+        </a>
+      )}
+
+      <div className="border rounded p-4 space-y-2 mb-4">
         <p>📋 説明：{item.desc || "なし"}</p>
         <p>📍 発見場所：{item.found}</p>
         <p>🗂 保管場所：{item.storage}</p>
@@ -39,6 +52,8 @@ export default async function DetailPage({
           </span>
         </p>
       </div>
+
+      <DetailActions id={item.id} status={item.status} />
     </main>
   );
 }
